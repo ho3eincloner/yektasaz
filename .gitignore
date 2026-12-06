@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Runtime files (may contain user data)
+_yektasaz/
+_yektasaz_results/
+.buildenv/
+yektasaz_for_server.zip

@@ -4,10 +4,7 @@ Remove duplicate pages from scanned PDF files and compress them, safely.
 
 Built for large folders of scanned case files, where the same page often appears several times: an exact copy, a phone photo of the same sheet, or the same sheet with an extra stamp. Removing a wrong page can't be undone, so the tool is designed to **keep a page when in doubt** and flag it for a human instead.
 
-![screenshot](docs/screenshot.png)
-
-> **Warning: files are rewritten in place and there is no undo.**
-> Always try the tool on a copy of a few dozen files first.
+> **Original PDFs are never overwritten.** Successful results go to `_yektasaz_results/pdfs/` within the selected folder and preserve the original relative paths. Review the results before using them.
 
 ## Features
 
@@ -15,7 +12,7 @@ Built for large folders of scanned case files, where the same page often appears
 - **Never guesses on differences.** If a stamp, signature, number or typed text differs, both pages are kept and listed for review with the reason.
 - **Two modes.** *Strict* (default) removes only practically identical pages. *Balanced* also removes re-scans and phone photos of the same sheet, at a higher risk of missing tiny differences in small text.
 - **Compresses images** to 150 dpi / JPEG quality 70. Pages with no coloured ink are stored in grey.
-- **Safe rewrite.** The new file is built next to the original, checked (page count and a visual comparison of every page), then swapped in. A power cut never leaves a half-written file.
+- **Safe rewrite.** The new file is built in a separate work directory, checked (page count and a visual comparison of every page), and published to the separate output directory only after verification.
 - **Built for big batches.** Every file is processed in its own process with a time limit. A broken, encrypted or hanging file is left untouched and reported, and the rest continues. Progress is stored in SQLite, so an interrupted run resumes where it stopped.
 - **Time estimate first.** The tool counts all files and measures real speed on a sample (changing nothing) before you start.
 - **Persian UI** with a live log, alerts, a side-by-side review of near-duplicate pairs, and a final report (HTML + CSV).
@@ -44,6 +41,13 @@ Run `build_exe.bat` on a Windows PC **with** internet. It builds a self-containe
 
 > Status: the build script has not been verified on Windows yet.
 
+## Output and resuming
+
+- Successfully processed PDFs are written to `_yektasaz_results/pdfs/`. If cleaning does not help, a byte-for-byte copy is saved instead.
+- Unreadable PDFs stay in the input and are listed in the reports; they do not get a new output file.
+- Reports and resume state live in `_yektasaz_results/`. The old `_yektasaz/` directory is left untouched. Neither directory is scanned as input. Rerunning skips previously completed items whose source fingerprint and output still exist; regenerated outputs in the results folder can be replaced.
+- Budget for both the originals and the results on the disk. Backup policies for input files are unchanged.
+
 ## How it works
 
 1. Each page is rendered to a small image; exact copies are found by hashing.
@@ -71,6 +75,6 @@ MIT
 
 <div dir="rtl">
 
-**یکتاساز:** صفحه‌های تکراری PDFهای اسکن‌شده را حذف و فایل‌ها را فشرده می‌کند. اگر تفاوتی (مُهر، امضا، عدد، متن) باشد حذف نمی‌کند و برای بررسی علامت می‌زند. فایل‌ها روی خودشان بازنویسی می‌شوند و راه برگشت ندارد؛ اول روی یک کپی امتحان کنید.
+**یکتاساز:** صفحه‌های تکراری PDFهای اسکن‌شده را حذف و فایل‌ها را فشرده می‌کند. اگر تفاوتی (مُهر، امضا، عدد، متن) باشد حذف نمی‌کند و برای بررسی علامت می‌زند. فایل اصلی دست‌نخورده می‌ماند و خروجی جدا در `_yektasaz_results/pdfs/` ذخیره می‌شود.
 
 </div>
